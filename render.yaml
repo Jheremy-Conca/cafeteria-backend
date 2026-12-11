@@ -3,7 +3,7 @@ services:
     name: cafeteria-api
     runtime: node
     plan: free
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm build
     startCommand: node dist/main.js
     healthCheckPath: /health
     envVars:
