@@ -42,3 +42,15 @@ pnpm typecheck
 | `POST /pagos/webhook` | firma HMAC-SHA256 en `x-signature` con `PASARELA_WEBHOOK_SECRET` |
 
 El formato del webhook es genérico: al elegir pasarela hay que adaptar `webhookPagoSchema` y el encabezado de la firma. Aplicar también `supabase/migrations/0002_pedidos_tiempo_real.sql`.
+
+## Dashboard y cuellos de botella (fase 3)
+
+| Ruta | Acceso |
+| --- | --- |
+| `GET /metricas?dias=7` | admin; ventas, pedidos por día y hora, productos más vendidos, tiempo por etapa, cuello de botella y alertas de pedidos atrasados |
+
+Los umbrales por etapa están en `src/metricas/metricas.calculo.ts` (`ETAPAS`). Las horas se agrupan en hora de Lima.
+
+### Datos de prueba
+
+`supabase/seed_demo.sql` (después de `seed.sql`) carga una carta de ejemplo, tres clientes, 30 días de pedidos cerrados y cuatro pedidos abiertos, uno de ellos atrasado. Solo para desarrollo; si ya hay productos no hace nada.

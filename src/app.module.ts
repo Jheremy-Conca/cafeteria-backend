@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthGuard } from './auth/auth.guard';
 import { HealthController } from './health/health.controller';
+import { MetricasModule } from './metricas/metricas.module';
 import { MenuModule } from './menu/menu.module';
 import { PagosModule } from './pagos/pagos.module';
 import { PedidosModule } from './pedidos/pedidos.module';
@@ -10,7 +11,7 @@ import { MesasModule } from './mesas/mesas.module';
 import { SupabaseModule } from './supabase/supabase.module';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), SupabaseModule, MenuModule, MesasModule, PedidosModule, PagosModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true }), SupabaseModule, MenuModule, MesasModule, PedidosModule, PagosModule, MetricasModule],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: AuthGuard }],
 })
