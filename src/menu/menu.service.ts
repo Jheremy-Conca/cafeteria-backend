@@ -28,7 +28,14 @@ export class MenuService {
       .select('*, products(*, product_options(*))')
       .order('orden');
     if (soloVisibles) q = q.eq('visible', true);
-    return this.ok(await q);
+    const categorias = this.ok(await q);
+    for (const c of categorias) {
+      c.products?.sort((a: any, b: any) => a.precio - b.precio || a.nombre.localeCompare(b.nombre));
+      for (const p of c.products ?? []) {
+        p.product_options?.sort((a: any, b: any) => a.precio_extra - b.precio_extra);
+      }
+    }
+    return categorias;
   }
 
   carta() {
