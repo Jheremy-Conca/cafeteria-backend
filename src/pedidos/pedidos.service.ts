@@ -83,13 +83,16 @@ export class PedidosService {
     let clienteId: string | null = null;
     if (dto.cliente) {
       const c = dto.cliente;
-      const fila = {
+      // El consentimiento solo se registra cuando se da; pedir sin marcarlo no retira uno anterior.
+      const fila: Record<string, unknown> = {
         nombre: c.nombre,
         correo: c.correo ?? null,
-        acepta_ofertas: !!c.correo && c.aceptaOfertas,
-        consentimiento_en: c.correo && c.aceptaOfertas ? new Date().toISOString() : null,
         ultimo_pedido: new Date().toISOString(),
       };
+      if (c.correo && c.aceptaOfertas) {
+        fila.acepta_ofertas = true;
+        fila.consentimiento_en = new Date().toISOString();
+      }
       const r = c.correo
         ? await this.db.from('customers').upsert(fila, { onConflict: 'correo' }).select('id').single()
         : await this.db.from('customers').insert(fila).select('id').single();
