@@ -72,3 +72,20 @@ export const productoSchema = z.object({
 
 export type CrearPedido = z.infer<typeof crearPedidoSchema>;
 export type Producto = z.infer<typeof productoSchema>;
+
+export const categoriaSchema = z.object({
+  nombre: z.string().min(1).max(60),
+  orden: z.number().int().min(0).default(0),
+  visible: z.boolean().default(true),
+});
+
+export const productoActualizarSchema = productoSchema.partial();
+export const categoriaActualizarSchema = categoriaSchema.partial();
+
+export const mesaActualizarSchema = z.object({
+  zona: z.string().max(40).nullable().optional(),
+  activa: z.boolean().optional(),
+  meseroId: z.string().uuid().nullable().optional(),
+});
+
+export type Categoria = z.infer<typeof categoriaSchema>;

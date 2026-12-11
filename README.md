@@ -20,3 +20,13 @@ pnpm start:dev
 pnpm test
 pnpm typecheck
 ```
+
+## Rutas (fase 1)
+
+| Ruta | Acceso |
+| --- | --- |
+| `GET /menu` | pública, categorías visibles con productos |
+| `GET /mesas/token/:token` | pública, resuelve el QR |
+| `GET /admin/menu`, `POST/PATCH/DELETE /categorias`, `/productos` | admin |
+| `PATCH /productos/:id/agotado` | admin, mesero, barra |
+| `GET /mesas`, `PATCH /mesas/:id`, `POST /mesas/:id/rotar-token` | admin (listar también mesero) |
