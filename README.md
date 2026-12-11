@@ -68,4 +68,9 @@ Los umbrales por etapa están en `src/metricas/metricas.calculo.ts` (`ETAPAS`). 
 
 Reglas: solo se escribe a clientes con consentimiento, sin baja, con correo y sin pedidos hace `dias_inactivo` días; nunca a quien recibió otra campaña en los últimos 14 días. Cada correo lleva un código de canje (vigencia de 7 días) y un enlace de baja firmado con `CLUB_SECRET`.
 
-Variables nuevas: `RESEND_API_KEY`, `EMAIL_FROM` (remitente verificado en Resend), `CLUB_SECRET` (cadena larga aleatoria), `NOMBRE_LOCAL`. Sin clave de Resend se puede ver la vista previa pero no enviar. Aplicar `supabase/migrations/0003_club.sql`.
+Variables nuevas: `CLUB_SECRET` (cadena larga aleatoria), `NOMBRE_LOCAL` y una de estas dos formas de enviar correo:
+
+- **Webhook (n8n u otro)**, sin dominio propio: `CORREO_WEBHOOK_URL` y, opcional, `CORREO_WEBHOOK_SECRET` (se envía en el encabezado `x-webhook-secret`). La api manda un POST JSON con `para`, `asunto`, `html`, `text` y `urlBaja`; el flujo debe responder 2xx cuando el correo salió. En n8n: nodo Webhook (POST) → nodo Gmail o SMTP "enviar" usando esos campos. Gmail limita los envíos diarios, suficiente para un local.
+- **Resend**: `RESEND_API_KEY` y `EMAIL_FROM` (requiere dominio verificado).
+
+Sin ninguna se puede ver la vista previa, pero no enviar. Aplicar `supabase/migrations/0003_club.sql`.
