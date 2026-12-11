@@ -5,9 +5,10 @@ Orden recomendado: Supabase → API → Web → volver a la API con la direcció
 ## 1. Supabase
 1. Crear un proyecto.
 2. En el editor SQL ejecutar, en este orden: `supabase/migrations/0001_esquema_inicial.sql`, `0002_pedidos_tiempo_real.sql`, `0003_club.sql` y `supabase/seed.sql` (15 mesas). `seed_demo.sql` es opcional y solo sirve para ver el dashboard con datos; no cargarlo en el piloto real.
-3. Authentication → crear el primer usuario (el administrador) y copiar su UUID.
-4. Insertar su ficha: `insert into staff (id, nombre, rol, activo) values ('<uuid>', 'Nombre', 'admin', true);`
-5. Anotar: URL del proyecto, `service_role key`, `anon key` y el JWT secret (Settings → API).
+3. Carta inicial: ejecutar `supabase/carta_cafe_central.sql` (6 categorías, 20 productos con precios de referencia; editar antes o corregir después en `/admin/carta`).
+4. Authentication → crear el primer usuario (el administrador) y copiar su UUID.
+5. Insertar su ficha: `insert into staff (id, nombre, rol, activo) values ('<uuid>', 'Nombre', 'admin', true);`
+6. Anotar: URL del proyecto, `service_role key`, `anon key` y el JWT secret (Settings → API).
 
 ## 2. API en Render
 1. New → Blueprint, elegir el repo `cafeteria-backend` (usa `render.yaml`).
