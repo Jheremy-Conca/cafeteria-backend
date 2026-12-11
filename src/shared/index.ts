@@ -89,3 +89,15 @@ export const mesaActualizarSchema = z.object({
 });
 
 export type Categoria = z.infer<typeof categoriaSchema>;
+
+export const cancelarPedidoSchema = z.object({}).optional();
+
+/** Cuerpo que la api espera de la pasarela (se adapta al formato real de la pasarela elegida). */
+export const webhookPagoSchema = z.object({
+  idTransaccion: z.string().min(1),
+  pedidoId: z.string().uuid(),
+  metodo: z.enum(['yape', 'plin']),
+  estado: z.enum(['pagado', 'fallido']),
+  monto: z.number().int().min(0),
+});
+export type WebhookPago = z.infer<typeof webhookPagoSchema>;

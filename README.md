@@ -30,3 +30,15 @@ pnpm typecheck
 | `GET /admin/menu`, `POST/PATCH/DELETE /categorias`, `/productos` | admin |
 | `PATCH /productos/:id/agotado` | admin, mesero, barra |
 | `GET /mesas`, `PATCH /mesas/:id`, `POST /mesas/:id/rotar-token` | admin (listar también mesero) |
+
+## Pedidos y pagos (fase 2)
+
+| Ruta | Acceso |
+| --- | --- |
+| `POST /pedidos` | pública; clave de idempotencia, máx. 5 por minuto por mesa; los precios salen de la base |
+| `GET /pedidos/:id`, `POST /pedidos/:id/cancelar` | pública (solo en "recibido") |
+| `GET /pedidos`, `PATCH /pedidos/:id/estado` | admin, mesero (sus mesas), barra |
+| `POST /pedidos/:id/pago-caja` | admin, mesero |
+| `POST /pagos/webhook` | firma HMAC-SHA256 en `x-signature` con `PASARELA_WEBHOOK_SECRET` |
+
+El formato del webhook es genérico: al elegir pasarela hay que adaptar `webhookPagoSchema` y el encabezado de la firma. Aplicar también `supabase/migrations/0002_pedidos_tiempo_real.sql`.
