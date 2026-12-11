@@ -10,10 +10,11 @@ import { MenuModule } from './menu/menu.module';
 import { PagosModule } from './pagos/pagos.module';
 import { PedidosModule } from './pedidos/pedidos.module';
 import { MesasModule } from './mesas/mesas.module';
+import { LlamadosModule } from './llamados/llamados.module';
 import { SupabaseModule } from './supabase/supabase.module';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), SupabaseModule, MenuModule, MesasModule, PedidosModule, PagosModule, MetricasModule, ClubModule, PersonalModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true }), SupabaseModule, MenuModule, MesasModule, PedidosModule, PagosModule, MetricasModule, ClubModule, PersonalModule, LlamadosModule],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: AuthGuard }],
 })
