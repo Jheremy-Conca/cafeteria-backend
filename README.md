@@ -54,3 +54,18 @@ Los umbrales por etapa están en `src/metricas/metricas.calculo.ts` (`ETAPAS`). 
 ### Datos de prueba
 
 `supabase/seed_demo.sql` (después de `seed.sql`) carga una carta de ejemplo, tres clientes, 30 días de pedidos cerrados y cuatro pedidos abiertos, uno de ellos atrasado. Solo para desarrollo; si ya hay productos no hace nada.
+
+## Club y correos de reactivación (fase 4)
+
+| Ruta | Acceso |
+| --- | --- |
+| `GET/POST /campanas`, `PATCH /campanas/:id` | admin |
+| `GET /campanas/:id/destinatarios` | admin; vista previa de a quién se enviaría hoy |
+| `POST /campanas/:id/enviar` | admin; máx. 200 correos por envío |
+| `POST /campanas/canjear` | admin, mesero; el código se canjea una sola vez y antes de vencer |
+| `GET /club/clientes` | admin; visitas, consentimiento y baja |
+| `POST /club/baja` | pública; enlace firmado del correo |
+
+Reglas: solo se escribe a clientes con consentimiento, sin baja, con correo y sin pedidos hace `dias_inactivo` días; nunca a quien recibió otra campaña en los últimos 14 días. Cada correo lleva un código de canje (vigencia de 7 días) y un enlace de baja firmado con `CLUB_SECRET`.
+
+Variables nuevas: `RESEND_API_KEY`, `EMAIL_FROM` (remitente verificado en Resend), `CLUB_SECRET` (cadena larga aleatoria), `NOMBRE_LOCAL`. Sin clave de Resend se puede ver la vista previa pero no enviar. Aplicar `supabase/migrations/0003_club.sql`.

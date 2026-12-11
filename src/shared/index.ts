@@ -101,3 +101,27 @@ export const webhookPagoSchema = z.object({
   monto: z.number().int().min(0),
 });
 export type WebhookPago = z.infer<typeof webhookPagoSchema>;
+
+export const campanaSchema = z.object({
+  nombre: z.string().min(1).max(80),
+  diasInactivo: z.number().int().min(7).max(365).default(21),
+  asunto: z.string().min(1).max(120),
+  oferta: z.string().min(1).max(200),
+  activa: z.boolean().default(true),
+});
+export const campanaActualizarSchema = campanaSchema.partial();
+export type Campana = z.infer<typeof campanaSchema>;
+
+export const canjearSchema = z.object({
+  codigo: z
+    .string()
+    .trim()
+    .min(4)
+    .max(16)
+    .transform((s) => s.toUpperCase()),
+});
+
+export const bajaSchema = z.object({
+  clienteId: z.string().uuid(),
+  firma: z.string().regex(/^[0-9a-f]{64}$/),
+});
