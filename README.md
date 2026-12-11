@@ -1,6 +1,24 @@
-# Cafetería · API
+# Café Central · API
 
-API REST (NestJS) de la app de gestión de la cafetería.
+API REST de una app para cafeterías con pedidos por QR: el cliente pide y paga desde su mesa, el personal atiende en paneles en tiempo real y la administración ve ventas y cuellos de botella.
+
+Es la parte de servidor. La web está en [cafeteria-frontend](https://github.com/Jheremy-Conca/cafeteria-frontend), donde hay capturas de la aplicación.
+
+## Qué resuelve
+
+- **Pedidos** desde el QR de cada mesa, sin cuenta, con clave de idempotencia y límite por mesa. Los precios siempre salen de la base, nunca del navegador.
+- **Flujo del pedido:** recibido, confirmado, en preparación, listo, servido y cerrado, con permisos por rol y registro de cada cambio.
+- **Pagos** por Yape/Plin directo (el cliente avisa y el personal confirma) y en caja. También hay un webhook genérico firmado por si se elige una pasarela.
+- **Llamar al mesero** desde la mesa, con avisos solo para el mesero asignado.
+- **Métricas:** ventas, pedidos por día y hora, productos más vendidos, tiempo por etapa y alertas de pedidos atrasados.
+- **Club de visitas:** campañas de reactivación con consentimiento, códigos de canje de un solo uso y baja firmada.
+- **Personal:** administradores, meseros y barra, con mesas asignadas.
+
+## Tecnología
+
+NestJS 11, Zod, Supabase (Postgres con RLS, Auth y Realtime), `jose` para validar sesiones (JWKS), Jest y Sentry opcional. Corre en Node 22 y se despliega en Render con `render.yaml`.
+
+Roles: `admin`, `mesero`, `barra`. Un guard global exige sesión salvo en las rutas públicas, y el rol se lee de la tabla `staff`.
 
 ## Desarrollo
 
@@ -43,7 +61,16 @@ pnpm typecheck
 
 El formato del webhook es genérico: al elegir pasarela hay que adaptar `webhookPagoSchema` y el encabezado de la firma. Aplicar también `supabase/migrations/0002_pedidos_tiempo_real.sql`.
 
-El pago por Yape/Plin es directo: el cliente avisa que pagó y el mesero lo confirma en su panel. "Llamar al mesero" necesita aplicar `supabase/migrations/0004_llamados.sql`.
+### Pago por Yape/Plin y llamadas al mesero
+
+| Ruta | Acceso |
+| --- | --- |
+| `POST /pedidos/:id/pago-declarado` | pública; el cliente avisa que pagó por `yape` o `plin` y el pago queda pendiente |
+| `POST /pedidos/:id/confirmar-pago`, `POST /pedidos/:id/rechazar-pago` | admin, mesero (sus mesas); el personal comprueba que el dinero llegó |
+| `POST /llamados` | pública; una sola llamada abierta por mesa, máx. 3 por minuto |
+| `GET /llamados`, `POST /llamados/:id/atender` | admin, mesero (sus mesas), barra (solo ver) |
+
+El pago por Yape/Plin es directo y no usa pasarela: la confirmación es manual y depende de que el personal revise su celular. Aplicar `supabase/migrations/0004_llamados.sql`.
 
 ## Dashboard y cuellos de botella (fase 3)
 
