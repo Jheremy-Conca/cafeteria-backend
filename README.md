@@ -43,6 +43,8 @@ pnpm typecheck
 
 El formato del webhook es genérico: al elegir pasarela hay que adaptar `webhookPagoSchema` y el encabezado de la firma. Aplicar también `supabase/migrations/0002_pedidos_tiempo_real.sql`.
 
+El pago por Yape/Plin es directo: el cliente avisa que pagó y el mesero lo confirma en su panel. "Llamar al mesero" necesita aplicar `supabase/migrations/0004_llamados.sql`.
+
 ## Dashboard y cuellos de botella (fase 3)
 
 | Ruta | Acceso |
