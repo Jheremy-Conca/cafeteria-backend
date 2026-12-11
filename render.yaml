@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: cafeteria-api
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build
+    startCommand: node dist/main.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: WEB_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: CLUB_SECRET
+        generateValue: true
+      - key: NOMBRE_LOCAL
+        value: Cafetería
+      - key: CORREO_WEBHOOK_URL
+        sync: false
+      - key: CORREO_WEBHOOK_SECRET
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
