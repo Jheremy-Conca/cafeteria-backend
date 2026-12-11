@@ -11,7 +11,7 @@ Orden recomendado: Supabase → API → Web → volver a la API con la direcció
 
 ## 2. API en Render
 1. New → Blueprint, elegir el repo `cafeteria-backend` (usa `render.yaml`).
-2. Completar las variables marcadas: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`, `WEB_URL` (la de la web, paso 3), `SENTRY_DSN` (opcional) y, si se usa n8n, `CORREO_WEBHOOK_URL`.
+2. Completar las variables marcadas: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET` (solo si tu proyecto tiene el secreto clásico; si no, déjala vacía), `WEB_URL` (la de la web, paso 3), `SENTRY_DSN` (opcional) y, si se usa n8n, `CORREO_WEBHOOK_URL`.
 3. Comprobar `https://<api>.onrender.com/health`.
 4. El plan gratuito duerme tras unos minutos sin tráfico y la primera petición tarda ~30 s. Para el piloto conviene el plan de pago más barato o un ping cada 10 min a `/health`.
 

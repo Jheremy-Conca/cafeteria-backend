@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
-import { jwtVerify } from 'jose';
+import { createRemoteJWKSet, decodeProtectedHeader, jwtVerify } from 'jose';
 import { SupabaseService } from '../supabase/supabase.service';
 import { RolStaff } from '../shared';
 import { ROLES_KEY } from './roles.decorator';
@@ -26,6 +26,18 @@ export class AuthGuard implements CanActivate {
     private readonly supabase: SupabaseService,
   ) {}
 
+  private jwks?: ReturnType<typeof createRemoteJWKSet>;
+
+  /** Tokens HS256 se validan con el secreto; los asimétricos, con las claves públicas del proyecto. */
+  private verificar(token: string) {
+    if (decodeProtectedHeader(token).alg === 'HS256') {
+      const secreto = new TextEncoder().encode(this.config.get<string>('SUPABASE_JWT_SECRET') ?? '');
+      return jwtVerify(token, secreto);
+    }
+    this.jwks ??= createRemoteJWKSet(new URL(`${this.config.get<string>('SUPABASE_URL')}/auth/v1/.well-known/jwks.json`));
+    return jwtVerify(token, this.jwks);
+  }
+
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
     const roles = this.reflector.getAllAndOverride<RolStaff[]>(ROLES_KEY, [
       ctx.getHandler(),
@@ -39,8 +51,7 @@ export class AuthGuard implements CanActivate {
 
     let id: string;
     try {
-      const secreto = new TextEncoder().encode(this.config.get<string>('SUPABASE_JWT_SECRET') ?? '');
-      const { payload } = await jwtVerify(cabecera.slice(7), secreto);
+      const { payload } = await this.verificar(cabecera.slice(7));
       if (!payload.sub) throw new Error('sin sub');
       id = payload.sub;
     } catch {
