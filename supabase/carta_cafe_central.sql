@@ -1,5 +1,5 @@
 -- Carta inicial de Café Central. Los precios están en céntimos de sol (1200 = S/ 12.00).
--- Edita nombres y precios antes de ejecutarla, o cámbialos después en /admin/carta.
+-- Lista para ejecutar tal cual; los precios se pueden ajustar luego en /admin/carta.
 -- Se puede ejecutar de nuevo: si ya hay productos, no hace nada.
 do $$
 begin
