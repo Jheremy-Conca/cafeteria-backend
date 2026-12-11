@@ -125,3 +125,17 @@ export const bajaSchema = z.object({
   clienteId: z.string().uuid(),
   firma: z.string().regex(/^[0-9a-f]{64}$/),
 });
+
+export const personalSchema = z.object({
+  nombre: z.string().trim().min(1).max(60),
+  correo: z.string().trim().toLowerCase().email(),
+  password: z.string().min(8).max(72),
+  rol: z.enum(ROLES_STAFF),
+});
+export type Personal = z.infer<typeof personalSchema>;
+
+export const personalActualizarSchema = z.object({
+  nombre: z.string().trim().min(1).max(60).optional(),
+  rol: z.enum(ROLES_STAFF).optional(),
+  activo: z.boolean().optional(),
+});

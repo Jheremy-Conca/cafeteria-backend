@@ -74,3 +74,12 @@ Variables nuevas: `CLUB_SECRET` (cadena larga aleatoria), `NOMBRE_LOCAL` y una d
 - **Resend**: `RESEND_API_KEY` y `EMAIL_FROM` (requiere dominio verificado).
 
 Sin ninguna se puede ver la vista previa, pero no enviar. Aplicar `supabase/migrations/0003_club.sql`.
+
+## Personal y asignación de meseros
+
+| Ruta | Acceso |
+| --- | --- |
+| `GET/POST /personal`, `PATCH /personal/:id` | admin; crea usuarios (Auth + ficha en `staff`), cambia rol o desactiva |
+| `PATCH /mesas/:id` con `meseroId` | admin; solo acepta meseros activos |
+
+Al desactivar a un mesero (o cambiarle el rol) sus mesas quedan sin asignar. Un administrador no puede quitarse su propio acceso.

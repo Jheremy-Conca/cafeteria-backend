@@ -1,4 +1,4 @@
-import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { randomBytes } from 'crypto';
 import { SupabaseService } from '../supabase/supabase.service';
 
@@ -29,6 +29,17 @@ export class MesasService {
     id: string,
     dto: { zona?: string | null; activa?: boolean; meseroId?: string | null },
   ) {
+    if (dto.meseroId) {
+      const m = await this.supabase.db
+        .from('staff')
+        .select('id')
+        .eq('id', dto.meseroId)
+        .eq('rol', 'mesero')
+        .eq('activo', true)
+        .maybeSingle();
+      if (m.error) throw new InternalServerErrorException(m.error.message);
+      if (!m.data) throw new BadRequestException('Ese usuario no es un mesero activo');
+    }
     const cambios = {
       ...(dto.zona !== undefined && { zona: dto.zona }),
       ...(dto.activa !== undefined && { activa: dto.activa }),
