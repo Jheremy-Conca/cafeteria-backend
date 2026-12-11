@@ -1,0 +1,74 @@
+import { z } from 'zod';
+
+export const ROLES_STAFF = ['admin', 'mesero', 'barra'] as const;
+export const DESTINOS = ['barra', 'cocina'] as const;
+export const ESTADOS_PEDIDO = [
+  'recibido',
+  'confirmado',
+  'en_preparacion',
+  'listo',
+  'servido',
+  'cerrado',
+  'cancelado',
+] as const;
+export const METODOS_PAGO = ['yape', 'plin', 'caja'] as const;
+export const ESTADOS_PAGO = ['pendiente', 'pagado', 'fallido', 'reembolsado'] as const;
+
+export const NUMERO_MESAS = 15;
+
+export type RolStaff = (typeof ROLES_STAFF)[number];
+export type EstadoPedido = (typeof ESTADOS_PEDIDO)[number];
+
+/** Se puede cancelar solo hasta "en preparación" (inclusive). */
+export function puedeCancelar(estado: EstadoPedido): boolean {
+  return ['recibido', 'confirmado', 'en_preparacion'].includes(estado);
+}
+
+const SIGUIENTE: Partial<Record<EstadoPedido, EstadoPedido>> = {
+  recibido: 'confirmado',
+  confirmado: 'en_preparacion',
+  en_preparacion: 'listo',
+  listo: 'servido',
+  servido: 'cerrado',
+};
+
+export function siguienteEstado(estado: EstadoPedido): EstadoPedido | null {
+  return SIGUIENTE[estado] ?? null;
+}
+
+export const itemPedidoSchema = z.object({
+  productoId: z.string().uuid(),
+  cantidad: z.number().int().min(1).max(20),
+  opciones: z.array(z.string().uuid()).default([]),
+});
+
+export const crearPedidoSchema = z.object({
+  tokenMesa: z.string().min(16),
+  claveIdempotencia: z.string().uuid(),
+  nota: z.string().max(300).optional(),
+  items: z.array(itemPedidoSchema).min(1).max(50),
+  cliente: z
+    .object({
+      nombre: z.string().min(1).max(80),
+      correo: z.string().email().optional(),
+      aceptaOfertas: z.boolean().default(false),
+    })
+    .optional(),
+});
+
+export const cambiarEstadoSchema = z.object({
+  estado: z.enum(ESTADOS_PEDIDO),
+});
+
+export const productoSchema = z.object({
+  categoriaId: z.string().uuid(),
+  nombre: z.string().min(1).max(80),
+  descripcion: z.string().max(300).optional(),
+  fotoUrl: z.string().url().optional(),
+  precio: z.number().int().min(0), // en céntimos de sol
+  agotado: z.boolean().default(false),
+  destino: z.enum(DESTINOS),
+});
+
+export type CrearPedido = z.infer<typeof crearPedidoSchema>;
+export type Producto = z.infer<typeof productoSchema>;
