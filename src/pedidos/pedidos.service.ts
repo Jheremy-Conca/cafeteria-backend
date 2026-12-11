@@ -227,4 +227,44 @@ export class PedidosService {
     this.falla(r.error);
     return this.publico(id);
   }
+
+  /** Pública: el cliente avisa que pagó por Yape o Plin; queda pendiente hasta que el personal lo confirme. */
+  async declararPago(id: string, metodo: 'yape' | 'plin') {
+    const p = await this.cargar(id);
+    if (['cancelado', 'cerrado'].includes(p.estado)) throw new ConflictException('Pedido no cobrable');
+    const pagos = p.payments as any[];
+    if (pagos.some((x) => x.estado === 'pagado')) throw new ConflictException('Ya está pagado');
+    const pendiente = pagos.find((x) => x.estado === 'pendiente' && x.metodo !== 'caja');
+    const r = pendiente
+      ? await this.db.from('payments').update({ metodo, monto: p.total }).eq('id', pendiente.id)
+      : await this.db.from('payments').insert({ pedido_id: id, pasarela: null, metodo, estado: 'pendiente', monto: p.total });
+    this.falla(r.error);
+    return this.publico(id);
+  }
+
+  private async pagoPendiente(id: string, u: UsuarioActual) {
+    const p = await this.cargar(id);
+    if (u.rol === 'mesero' && p.tables?.mesero_id !== u.id) throw new ForbiddenException();
+    const pagos = p.payments as any[];
+    if (pagos.some((x) => x.estado === 'pagado')) throw new ConflictException('Ya está pagado');
+    const pendiente = pagos.find((x) => x.estado === 'pendiente' && x.metodo !== 'caja');
+    if (!pendiente) throw new ConflictException('No hay un pago por confirmar');
+    return pendiente;
+  }
+
+  /** El personal comprobó en su Yape/Plin que el dinero llegó. */
+  async confirmarPago(id: string, u: UsuarioActual) {
+    const pendiente = await this.pagoPendiente(id, u);
+    const r = await this.db.from('payments').update({ estado: 'pagado' }).eq('id', pendiente.id).eq('estado', 'pendiente');
+    this.falla(r.error);
+    return this.publico(id);
+  }
+
+  /** El dinero no llegó: el cliente puede volver a intentar o pagar en caja. */
+  async rechazarPago(id: string, u: UsuarioActual) {
+    const pendiente = await this.pagoPendiente(id, u);
+    const r = await this.db.from('payments').update({ estado: 'fallido' }).eq('id', pendiente.id).eq('estado', 'pendiente');
+    this.falla(r.error);
+    return this.publico(id);
+  }
 }
