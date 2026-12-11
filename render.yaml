@@ -15,15 +15,7 @@ services:
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
-      - key: SUPABASE_JWT_SECRET
-        sync: false  # opcional
       - key: CLUB_SECRET
         generateValue: true
       - key: NOMBRE_LOCAL
         value: Cafetería
-      - key: CORREO_WEBHOOK_URL
-        sync: false
-      - key: CORREO_WEBHOOK_SECRET
-        sync: false
-      - key: SENTRY_DSN
-        sync: false
